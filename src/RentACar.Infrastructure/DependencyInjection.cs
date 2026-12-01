@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,6 +15,10 @@ public static class DependencyInjection
                 "Connection string 'DefaultConnection' nije podešen (user-secrets: ConnectionStrings:DefaultConnection).");
 
         services.AddDbContext<RentACarDbContext>(options => options.UseSqlServer(connectionString));
+
+        services.AddIdentityCore<IdentityUser>()
+            .AddRoles<IdentityRole>()
+            .AddEntityFrameworkStores<RentACarDbContext>();
 
         return services;
     }

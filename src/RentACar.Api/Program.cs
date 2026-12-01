@@ -1,4 +1,5 @@
 using RentACar.Infrastructure;
+using RentACar.Infrastructure.Persistence.Seed;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +15,7 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
+    await DbSeeder.SeedAsync(app.Services);
     app.MapOpenApi();
 }
 
