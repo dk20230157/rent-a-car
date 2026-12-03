@@ -10,6 +10,7 @@ namespace RentACar.Api.Middleware;
 /// <item><see cref="ValidationException"/> (FluentValidation) → 400 sa listom grešaka po poljima</item>
 /// <item><see cref="NotFoundException"/> → 404</item>
 /// <item><see cref="ConflictException"/> → 409</item>
+/// <item><see cref="UnauthorizedException"/> (neuspešna prijava) → 401</item>
 /// <item>sve ostalo → 500, bez detalja greške u odgovoru (detalji idu samo u log)</item>
 /// </list>
 /// Kontroleri i handleri zato ne hvataju izuzetke i ne biraju statusne kodove za greške.
@@ -69,6 +70,13 @@ public class ExceptionHandlingMiddleware
             Status = StatusCodes.Status409Conflict,
             Type = "https://tools.ietf.org/html/rfc9110#section-15.5.10",
             Title = "Konflikt sa postojećim podacima.",
+            Detail = exception.Message,
+        },
+        UnauthorizedException => new ProblemDetails
+        {
+            Status = StatusCodes.Status401Unauthorized,
+            Type = "https://tools.ietf.org/html/rfc9110#section-15.5.2",
+            Title = "Prijava nije uspela.",
             Detail = exception.Message,
         },
         _ => new ProblemDetails

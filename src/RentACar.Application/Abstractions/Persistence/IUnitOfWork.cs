@@ -14,4 +14,10 @@ public interface IUnitOfWork
     IKlijentRepository Klijenti { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Otvara transakciju koja obuhvata sve upise do <see cref="IUnitOfWorkTransaction.CommitAsync"/>,
+    /// uključujući i one koje radi Identity (isti DbContext).
+    /// </summary>
+    Task<IUnitOfWorkTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default);
 }
