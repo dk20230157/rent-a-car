@@ -16,7 +16,7 @@ partial class RentACarDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261201214543_InitialCreate";
+    public override string LastMigrationId => "20261203103425_DodatnaOpremaRestrict";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -503,7 +503,7 @@ partial class RentACarDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("RentACar.Domain.Entities.DodatnaOprema", "DodatnaOprema")
                     .WithMany("Rezervacije")
                     .HasForeignKey("DodatnaOpremaId")
-                    .OnDelete(DeleteBehavior.Cascade)
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
                 b.HasOne("RentACar.Domain.Entities.Rezervacija", "Rezervacija")

@@ -18,6 +18,7 @@ public class RezervacijaOpremaConfiguration : IEntityTypeConfiguration<Rezervaci
 
         builder.HasOne(ro => ro.DodatnaOprema)
             .WithMany(o => o.Rezervacije)
-            .HasForeignKey(ro => ro.DodatnaOpremaId);
+            .HasForeignKey(ro => ro.DodatnaOpremaId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
