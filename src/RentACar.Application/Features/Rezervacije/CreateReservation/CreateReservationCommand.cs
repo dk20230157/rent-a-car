@@ -3,7 +3,7 @@ using MediatR;
 namespace RentACar.Application.Features.Rezervacije.CreateReservation;
 
 /// <summary>
-/// Kreira rezervaciju i vraća njen Id. <see cref="KlijentId"/> kasnije popunjava API iz JWT tokena,
+/// Kreira rezervaciju i vraća njen Id. <see cref="KlijentId"/> API uzima iz JWT tokena,
 /// a ne korisnik.
 /// </summary>
 public record CreateReservationCommand(

@@ -6,7 +6,7 @@ namespace RentACar.Application.Common.Behaviors;
 /// <summary>
 /// Korak MediatR pipeline-a koji se izvršava pre svakog handlera: pokreće sve FluentValidation
 /// validatore registrovane za tip zahteva. Ako ima grešaka, baca <see cref="ValidationException"/>
-/// (API ga kasnije pretvara u 400), a handler se uopšte ne poziva.
+/// (middleware u API-ju ga pretvara u 400), a handler se uopšte ne poziva.
 /// </summary>
 public class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
     where TRequest : notnull
