@@ -14,4 +14,4 @@ public record UpdateVehicleCommand(
     decimal DnevnaCena,
     int KategorijaVozilaId,
     int? BrojSedista,
-    int? Nosivost) : IRequest;
+    int? Nosivost) : IRequest, IVoziloPodaci;

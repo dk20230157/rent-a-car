@@ -13,4 +13,4 @@ public record CreateVehicleCommand(
     decimal DnevnaCena,
     int KategorijaVozilaId,
     int? BrojSedista,
-    int? Nosivost) : IRequest<int>;
+    int? Nosivost) : IRequest<int>, IVoziloPodaci;
