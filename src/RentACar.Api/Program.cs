@@ -1,20 +1,31 @@
+using System.Text.Json.Serialization;
 using RentACar.Application;
 using RentACar.Infrastructure;
 using RentACar.Infrastructure.Persistence.Seed;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddControllers();
+
+builder.Services
+    .AddControllers(options =>
+    {
+        // Pravila za podatke su samo u FluentValidation validatorima (Application).
+        // Bez ovoga bi MVC svako non-nullable string polje sam proglasio obaveznim, sa drugačijom porukom.
+        options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+    })
+    .AddJsonOptions(options =>
+    {
+        // Enum (npr. TipVozila) se u JSON-u piše i čita kao tekst: "Automobil", "Kombi".
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
+
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     await DbSeeder.SeedAsync(app.Services);

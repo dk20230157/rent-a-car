@@ -1,6 +1,341 @@
 @RentACar.Api_HostAddress = http://localhost:5062
 
+# Primeri poziva API-ja. Pokrenuti aplikaciju u Development okruženju (seed podaci).
+#
+# klijentId: dok nema JWT-a (TODO Identity/JWT), Id klijenta se šalje kao ?klijentId=...
+# Id-jevi su GUID-ovi iz AspNetUsers i razlikuju se od baze do baze. Najlakše:
+# pozvati "GET /api/rezervacije" ispod i iz seed rezervacije prepisati "klijentId" (Marko Marković).
+@klijentId = UPISATI-ID-KLIJENTA
+
+# Datumi su relativni u odnosu na danas ($datetime sa pomerajem u danima).
+# Seed rezervacija Octavie (vozilo 1) je od 7. do 10. dana od dana seed-a: tačne datume videti u GET /api/rezervacije.
+
 GET {{RentACar.Api_HostAddress}}/openapi/v1.json
 Accept: application/json
+
+###
+
+### ===================== Kategorije =====================
+
+GET {{RentACar.Api_HostAddress}}/api/kategorije
+
+###
+
+GET {{RentACar.Api_HostAddress}}/api/kategorije/1
+
+###
+
+# 201 Created, zaglavlje Location: /api/kategorije/{id}
+POST {{RentACar.Api_HostAddress}}/api/kategorije
+Content-Type: application/json
+
+{
+  "naziv": "SUV vozila"
+}
+
+###
+
+# 409 Conflict: kategorija sa tim nazivom već postoji
+POST {{RentACar.Api_HostAddress}}/api/kategorije
+Content-Type: application/json
+
+{
+  "naziv": "Putnička vozila"
+}
+
+###
+
+# 400 Bad Request: prazan naziv
+POST {{RentACar.Api_HostAddress}}/api/kategorije
+Content-Type: application/json
+
+{
+  "naziv": ""
+}
+
+###
+
+# 409 Conflict: kategorija 1 (Putnička vozila) ima vozila (pravilo 6)
+DELETE {{RentACar.Api_HostAddress}}/api/kategorije/1
+
+###
+
+# 204 No Content: kategorija 3 (Luksuzna vozila) nema vozila
+DELETE {{RentACar.Api_HostAddress}}/api/kategorije/3
+
+###
+
+# 404 Not Found
+GET {{RentACar.Api_HostAddress}}/api/kategorije/999
+
+###
+
+### ===================== Vozila =====================
+
+GET {{RentACar.Api_HostAddress}}/api/vozila
+
+###
+
+# Filter po kategoriji
+GET {{RentACar.Api_HostAddress}}/api/vozila?kategorijaId=1
+
+###
+
+# Vozila slobodna u periodu [slobodnoOd, slobodnoDo)
+GET {{RentACar.Api_HostAddress}}/api/vozila?slobodnoOd={{$datetime "yyyy-MM-dd" 8 d}}&slobodnoDo={{$datetime "yyyy-MM-dd" 9 d}}
+
+###
+
+# 400 Bad Request: zadat samo jedan datum
+GET {{RentACar.Api_HostAddress}}/api/vozila?slobodnoOd={{$datetime "yyyy-MM-dd" 8 d}}
+
+###
+
+GET {{RentACar.Api_HostAddress}}/api/vozila/1
+
+###
+
+# 201 Created: automobil (obavezan brojSedista)
+POST {{RentACar.Api_HostAddress}}/api/vozila
+Content-Type: application/json
+
+{
+  "tip": "Automobil",
+  "marka": "Toyota",
+  "model": "Corolla",
+  "registracija": "NI-111-DD",
+  "dnevnaCena": 42.50,
+  "kategorijaVozilaId": 1,
+  "brojSedista": 5
+}
+
+###
+
+# 201 Created: kombi (obavezna nosivost)
+POST {{RentACar.Api_HostAddress}}/api/vozila
+Content-Type: application/json
+
+{
+  "tip": "Kombi",
+  "marka": "Ford",
+  "model": "Transit",
+  "registracija": "KG-222-EE",
+  "dnevnaCena": 65.00,
+  "kategorijaVozilaId": 2,
+  "nosivost": 1200
+}
+
+###
+
+# 400 Bad Request: cena 0, kombi bez nosivosti, a sa brojem sedišta
+POST {{RentACar.Api_HostAddress}}/api/vozila
+Content-Type: application/json
+
+{
+  "tip": "Kombi",
+  "marka": "Ford",
+  "model": "Transit",
+  "registracija": "KG-333-EE",
+  "dnevnaCena": 0,
+  "kategorijaVozilaId": 2,
+  "brojSedista": 3
+}
+
+###
+
+# 409 Conflict: registracija već postoji
+POST {{RentACar.Api_HostAddress}}/api/vozila
+Content-Type: application/json
+
+{
+  "tip": "Automobil",
+  "marka": "Škoda",
+  "model": "Fabia",
+  "registracija": "BG-123-AA",
+  "dnevnaCena": 35.00,
+  "kategorijaVozilaId": 1,
+  "brojSedista": 5
+}
+
+###
+
+# 204 No Content: izmena vozila 2 (Golf). Nova cena ne menja postojeće rezervacije (pravilo 4).
+PUT {{RentACar.Api_HostAddress}}/api/vozila/2
+Content-Type: application/json
+
+{
+  "tip": "Automobil",
+  "marka": "Volkswagen",
+  "model": "Golf",
+  "registracija": "NS-456-BB",
+  "dnevnaCena": 48.00,
+  "kategorijaVozilaId": 1,
+  "brojSedista": 5
+}
+
+###
+
+# 409 Conflict: tip vozila se ne menja (vozilo 2 je automobil)
+PUT {{RentACar.Api_HostAddress}}/api/vozila/2
+Content-Type: application/json
+
+{
+  "tip": "Kombi",
+  "marka": "Volkswagen",
+  "model": "Golf",
+  "registracija": "NS-456-BB",
+  "dnevnaCena": 48.00,
+  "kategorijaVozilaId": 1,
+  "nosivost": 500
+}
+
+###
+
+# 409 Conflict: vozilo 1 (Octavia) ima rezervacije (pravilo 6)
+DELETE {{RentACar.Api_HostAddress}}/api/vozila/1
+
+###
+
+### ===================== Dodatna oprema =====================
+
+GET {{RentACar.Api_HostAddress}}/api/oprema
+
+###
+
+GET {{RentACar.Api_HostAddress}}/api/oprema/1
+
+###
+
+# 201 Created
+POST {{RentACar.Api_HostAddress}}/api/oprema
+Content-Type: application/json
+
+{
+  "naziv": "Lanci za sneg",
+  "cenaPoDanu": 2.50,
+  "ukupnoKomada": 4
+}
+
+###
+
+# 400 Bad Request: cena mora biti > 0, količina ne sme biti negativna
+POST {{RentACar.Api_HostAddress}}/api/oprema
+Content-Type: application/json
+
+{
+  "naziv": "Pogrešna oprema",
+  "cenaPoDanu": 0,
+  "ukupnoKomada": -1
+}
+
+###
+
+### ===================== Rezervacije =====================
+
+# Sve rezervacije (administrator). Odavde se uzima klijentId za ostale pozive.
+GET {{RentACar.Api_HostAddress}}/api/rezervacije
+
+###
+
+# Rezervacije jednog klijenta. TODO(Identity/JWT): klijentId iz tokena.
+GET {{RentACar.Api_HostAddress}}/api/rezervacije/moje?klijentId={{klijentId}}
+
+###
+
+# Jedna rezervacija; bez klijentId vidi se kao administrator.
+GET {{RentACar.Api_HostAddress}}/api/rezervacije/1
+
+###
+
+# Jedna rezervacija kao klijent: tuđa rezervacija daje 404.
+GET {{RentACar.Api_HostAddress}}/api/rezervacije/1?klijentId={{klijentId}}
+
+###
+
+# 201 Created: Golf (vozilo 2) 3 dana + 1 GPS (oprema 2). Cena = 3 x (dnevna cena + 3,00).
+POST {{RentACar.Api_HostAddress}}/api/rezervacije?klijentId={{klijentId}}
+Content-Type: application/json
+
+{
+  "voziloId": 2,
+  "datumOd": "{{$datetime "yyyy-MM-dd" 20 d}}",
+  "datumDo": "{{$datetime "yyyy-MM-dd" 23 d}}",
+  "oprema": [
+    { "dodatnaOpremaId": 2, "kolicina": 1 }
+  ]
+}
+
+###
+
+# 409 Conflict: Octavia (vozilo 1) je već rezervisana u tom periodu (pravilo 2).
+# Ako je seed rađen nekog ranijeg dana, datume uskladiti sa seed rezervacijom iz GET /api/rezervacije.
+POST {{RentACar.Api_HostAddress}}/api/rezervacije?klijentId={{klijentId}}
+Content-Type: application/json
+
+{
+  "voziloId": 1,
+  "datumOd": "{{$datetime "yyyy-MM-dd" 8 d}}",
+  "datumDo": "{{$datetime "yyyy-MM-dd" 12 d}}"
+}
+
+###
+
+# 201 Created: počinje tačno na dan završetka seed rezervacije (granični slučaj, dozvoljeno).
+POST {{RentACar.Api_HostAddress}}/api/rezervacije?klijentId={{klijentId}}
+Content-Type: application/json
+
+{
+  "voziloId": 1,
+  "datumOd": "{{$datetime "yyyy-MM-dd" 10 d}}",
+  "datumDo": "{{$datetime "yyyy-MM-dd" 12 d}}"
+}
+
+###
+
+# 409 Conflict: traži 3 dečja sedišta (oprema 1), postoje ukupno 2 (pravilo 5).
+POST {{RentACar.Api_HostAddress}}/api/rezervacije?klijentId={{klijentId}}
+Content-Type: application/json
+
+{
+  "voziloId": 3,
+  "datumOd": "{{$datetime "yyyy-MM-dd" 30 d}}",
+  "datumDo": "{{$datetime "yyyy-MM-dd" 32 d}}",
+  "oprema": [
+    { "dodatnaOpremaId": 1, "kolicina": 3 }
+  ]
+}
+
+###
+
+# 400 Bad Request: datumDo pre datumOd (pravilo 3)
+POST {{RentACar.Api_HostAddress}}/api/rezervacije?klijentId={{klijentId}}
+Content-Type: application/json
+
+{
+  "voziloId": 2,
+  "datumOd": "{{$datetime "yyyy-MM-dd" 40 d}}",
+  "datumDo": "{{$datetime "yyyy-MM-dd" 38 d}}"
+}
+
+###
+
+# 400 Bad Request: datumOd u prošlosti (pravilo 3) i količina 0 (pravilo 5)
+POST {{RentACar.Api_HostAddress}}/api/rezervacije?klijentId={{klijentId}}
+Content-Type: application/json
+
+{
+  "voziloId": 2,
+  "datumOd": "{{$datetime "yyyy-MM-dd" -1 d}}",
+  "datumDo": "{{$datetime "yyyy-MM-dd" 2 d}}",
+  "oprema": [
+    { "dodatnaOpremaId": 2, "kolicina": 0 }
+  ]
+}
+
+###
+
+# 204 No Content: otkazivanje sopstvene rezervacije (upisati Id rezervacije iz Location zaglavlja).
+# Tuđa ili nepostojeća rezervacija daje 404.
+DELETE {{RentACar.Api_HostAddress}}/api/rezervacije/2?klijentId={{klijentId}}
 
 ###
