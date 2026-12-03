@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using RentACar.Api.Middleware;
 using RentACar.Application;
 using RentACar.Infrastructure;
 using RentACar.Infrastructure.Persistence.Seed;
@@ -25,6 +26,9 @@ builder.Services
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+// Prvi u nizu: hvata izuzetke iz svega što sledi (kontroleri, MediatR, handleri) i vraća 400/404/409/500.
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {
