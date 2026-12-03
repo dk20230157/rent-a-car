@@ -2,21 +2,96 @@
 
 # Primeri poziva API-ja. Pokrenuti aplikaciju u Development okruženju (seed podaci).
 #
-# klijentId: dok nema JWT-a (TODO Identity/JWT), Id klijenta se šalje kao ?klijentId=...
-# Id-jevi su GUID-ovi iz AspNetUsers i razlikuju se od baze do baze. Najlakše:
-# pozvati "GET /api/rezervacije" ispod i iz seed rezervacije prepisati "klijentId" (Marko Marković).
-@klijentId = UPISATI-ID-KLIJENTA
-
+# PRIJAVA I TOKENI
+# 1. U Visual Studio-u izabrati okruženje "dev" (padajuća lista iznad fajla). Ono je u http-client.env.json:
+#    email adrese seed naloga i lozinke koje se čitaju iz user-secrets (Seed:AdminPassword, Seed:ClientPassword),
+#    pa lozinke nisu ni u ovom fajlu ni u git-u.
+# 2. Poslati zahteve iz odeljka "Prijava" (prijavaAdmin, prijavaKlijent, prijavaDrugiKlijent).
+# 3. Ostali zahtevi uzimaju token iz odgovora prijave: {{prijavaAdmin.response.body.$.token}}.
+#    Token važi 60 minuta (Jwt:TrajanjeMinuta); posle toga ponovo poslati prijavu.
+#
 # Datumi su relativni u odnosu na danas ($datetime sa pomerajem u danima).
-# Seed rezervacija Octavie (vozilo 1) je od 7. do 10. dana od dana seed-a: tačne datume videti u GET /api/rezervacije.
+# Seed rezervacija Octavie (vozilo 1, klijent Marko) je od 7. do 10. dana od dana seed-a:
+# tačne datume videti u GET /api/rezervacije (admin).
 
 GET {{RentACar.Api_HostAddress}}/openapi/v1.json
 Accept: application/json
 
 ###
 
-### ===================== Kategorije =====================
+### ===================== Nalog: registracija i prijava (gost) =====================
 
+# 201 Created: novi klijent (uloga Klijent). Drugi put isti zahtev → 409.
+POST {{RentACar.Api_HostAddress}}/api/nalog/registracija
+Content-Type: application/json
+
+{
+  "email": "petar@rentacar.local",
+  "lozinka": "Petar#2026",
+  "imePrezime": "Petar Petrović"
+}
+
+###
+
+# 400 Bad Request: neispravan email i slaba lozinka (pravila lozinke proverava Identity)
+POST {{RentACar.Api_HostAddress}}/api/nalog/registracija
+Content-Type: application/json
+
+{
+  "email": "nije-email",
+  "lozinka": "123",
+  "imePrezime": "Test"
+}
+
+###
+
+# @name prijavaAdmin
+POST {{RentACar.Api_HostAddress}}/api/nalog/prijava
+Content-Type: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "lozinka": "{{adminLozinka}}"
+}
+
+###
+
+# @name prijavaKlijent
+POST {{RentACar.Api_HostAddress}}/api/nalog/prijava
+Content-Type: application/json
+
+{
+  "email": "{{klijentEmail}}",
+  "lozinka": "{{klijentLozinka}}"
+}
+
+###
+
+# @name prijavaDrugiKlijent
+POST {{RentACar.Api_HostAddress}}/api/nalog/prijava
+Content-Type: application/json
+
+{
+  "email": "{{drugiKlijentEmail}}",
+  "lozinka": "{{klijentLozinka}}"
+}
+
+###
+
+# 401 Unauthorized: pogrešna lozinka (ista poruka kao za nepostojeći email)
+POST {{RentACar.Api_HostAddress}}/api/nalog/prijava
+Content-Type: application/json
+
+{
+  "email": "{{klijentEmail}}",
+  "lozinka": "pogresna"
+}
+
+###
+
+### ===================== Kategorije (pregled: svi; izmene: admin) =====================
+
+# 200 i bez tokena (gost)
 GET {{RentACar.Api_HostAddress}}/api/kategorije
 
 ###
@@ -25,7 +100,7 @@ GET {{RentACar.Api_HostAddress}}/api/kategorije/1
 
 ###
 
-# 201 Created, zaglavlje Location: /api/kategorije/{id}
+# 401 Unauthorized: bez tokena
 POST {{RentACar.Api_HostAddress}}/api/kategorije
 Content-Type: application/json
 
@@ -35,18 +110,31 @@ Content-Type: application/json
 
 ###
 
-# 409 Conflict: kategorija sa tim nazivom već postoji
+# 403 Forbidden: klijent nije administrator
 POST {{RentACar.Api_HostAddress}}/api/kategorije
+Authorization: Bearer {{prijavaKlijent.response.body.$.token}}
 Content-Type: application/json
 
 {
-  "naziv": "Putnička vozila"
+  "naziv": "SUV vozila"
+}
+
+###
+
+# 201 Created, zaglavlje Location: /api/kategorije/{id}
+POST {{RentACar.Api_HostAddress}}/api/kategorije
+Authorization: Bearer {{prijavaAdmin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "naziv": "SUV vozila"
 }
 
 ###
 
 # 400 Bad Request: prazan naziv
 POST {{RentACar.Api_HostAddress}}/api/kategorije
+Authorization: Bearer {{prijavaAdmin.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -57,20 +145,17 @@ Content-Type: application/json
 
 # 409 Conflict: kategorija 1 (Putnička vozila) ima vozila (pravilo 6)
 DELETE {{RentACar.Api_HostAddress}}/api/kategorije/1
+Authorization: Bearer {{prijavaAdmin.response.body.$.token}}
 
 ###
 
 # 204 No Content: kategorija 3 (Luksuzna vozila) nema vozila
 DELETE {{RentACar.Api_HostAddress}}/api/kategorije/3
+Authorization: Bearer {{prijavaAdmin.response.body.$.token}}
 
 ###
 
-# 404 Not Found
-GET {{RentACar.Api_HostAddress}}/api/kategorije/999
-
-###
-
-### ===================== Vozila =====================
+### ===================== Vozila (pregled i pretraga: svi; izmene: admin) =====================
 
 GET {{RentACar.Api_HostAddress}}/api/vozila
 
@@ -97,6 +182,7 @@ GET {{RentACar.Api_HostAddress}}/api/vozila/1
 
 # 201 Created: automobil (obavezan brojSedista)
 POST {{RentACar.Api_HostAddress}}/api/vozila
+Authorization: Bearer {{prijavaAdmin.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -113,6 +199,7 @@ Content-Type: application/json
 
 # 201 Created: kombi (obavezna nosivost)
 POST {{RentACar.Api_HostAddress}}/api/vozila
+Authorization: Bearer {{prijavaAdmin.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -129,6 +216,7 @@ Content-Type: application/json
 
 # 400 Bad Request: cena 0, kombi bez nosivosti, a sa brojem sedišta
 POST {{RentACar.Api_HostAddress}}/api/vozila
+Authorization: Bearer {{prijavaAdmin.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -145,6 +233,7 @@ Content-Type: application/json
 
 # 409 Conflict: registracija već postoji
 POST {{RentACar.Api_HostAddress}}/api/vozila
+Authorization: Bearer {{prijavaAdmin.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -161,6 +250,7 @@ Content-Type: application/json
 
 # 204 No Content: izmena vozila 2 (Golf). Nova cena ne menja postojeće rezervacije (pravilo 4).
 PUT {{RentACar.Api_HostAddress}}/api/vozila/2
+Authorization: Bearer {{prijavaAdmin.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -177,6 +267,7 @@ Content-Type: application/json
 
 # 409 Conflict: tip vozila se ne menja (vozilo 2 je automobil)
 PUT {{RentACar.Api_HostAddress}}/api/vozila/2
+Authorization: Bearer {{prijavaAdmin.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -193,21 +284,30 @@ Content-Type: application/json
 
 # 409 Conflict: vozilo 1 (Octavia) ima rezervacije (pravilo 6)
 DELETE {{RentACar.Api_HostAddress}}/api/vozila/1
+Authorization: Bearer {{prijavaAdmin.response.body.$.token}}
 
 ###
 
-### ===================== Dodatna oprema =====================
+### ===================== Dodatna oprema (pregled: prijavljeni; kreiranje: admin) =====================
 
+# 401 Unauthorized: bez tokena
 GET {{RentACar.Api_HostAddress}}/api/oprema
 
 ###
 
+GET {{RentACar.Api_HostAddress}}/api/oprema
+Authorization: Bearer {{prijavaKlijent.response.body.$.token}}
+
+###
+
 GET {{RentACar.Api_HostAddress}}/api/oprema/1
+Authorization: Bearer {{prijavaKlijent.response.body.$.token}}
 
 ###
 
 # 201 Created
 POST {{RentACar.Api_HostAddress}}/api/oprema
+Authorization: Bearer {{prijavaAdmin.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -220,6 +320,7 @@ Content-Type: application/json
 
 # 400 Bad Request: cena mora biti > 0, količina ne sme biti negativna
 POST {{RentACar.Api_HostAddress}}/api/oprema
+Authorization: Bearer {{prijavaAdmin.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -232,28 +333,58 @@ Content-Type: application/json
 
 ### ===================== Rezervacije =====================
 
-# Sve rezervacije (administrator). Odavde se uzima klijentId za ostale pozive.
+# Sve rezervacije: samo administrator
 GET {{RentACar.Api_HostAddress}}/api/rezervacije
+Authorization: Bearer {{prijavaAdmin.response.body.$.token}}
 
 ###
 
-# Rezervacije jednog klijenta. TODO(Identity/JWT): klijentId iz tokena.
-GET {{RentACar.Api_HostAddress}}/api/rezervacije/moje?klijentId={{klijentId}}
+# 403 Forbidden: klijent ne vidi sve rezervacije
+GET {{RentACar.Api_HostAddress}}/api/rezervacije
+Authorization: Bearer {{prijavaKlijent.response.body.$.token}}
 
 ###
 
-# Jedna rezervacija; bez klijentId vidi se kao administrator.
+# Rezervacije prijavljenog klijenta (Id iz tokena)
+GET {{RentACar.Api_HostAddress}}/api/rezervacije/moje
+Authorization: Bearer {{prijavaKlijent.response.body.$.token}}
+
+###
+
+# Seed rezervacija 1 pripada Marku: on je vidi (200)...
 GET {{RentACar.Api_HostAddress}}/api/rezervacije/1
+Authorization: Bearer {{prijavaKlijent.response.body.$.token}}
 
 ###
 
-# Jedna rezervacija kao klijent: tuđa rezervacija daje 404.
-GET {{RentACar.Api_HostAddress}}/api/rezervacije/1?klijentId={{klijentId}}
+# ...Jelena dobija 404, kao da ne postoji (tuđa rezervacija)...
+GET {{RentACar.Api_HostAddress}}/api/rezervacije/1
+Authorization: Bearer {{prijavaDrugiKlijent.response.body.$.token}}
+
+###
+
+# ...a administrator vidi svaku (200).
+GET {{RentACar.Api_HostAddress}}/api/rezervacije/1
+Authorization: Bearer {{prijavaAdmin.response.body.$.token}}
+
+###
+
+# 401 Unauthorized: kreiranje rezervacije bez tokena (test 9 iz plana)
+POST {{RentACar.Api_HostAddress}}/api/rezervacije
+Content-Type: application/json
+
+{
+  "voziloId": 2,
+  "datumOd": "{{$datetime "yyyy-MM-dd" 20 d}}",
+  "datumDo": "{{$datetime "yyyy-MM-dd" 23 d}}"
+}
 
 ###
 
 # 201 Created: Golf (vozilo 2) 3 dana + 1 GPS (oprema 2). Cena = 3 x (dnevna cena + 3,00).
-POST {{RentACar.Api_HostAddress}}/api/rezervacije?klijentId={{klijentId}}
+# @name novaRezervacija
+POST {{RentACar.Api_HostAddress}}/api/rezervacije
+Authorization: Bearer {{prijavaKlijent.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -269,7 +400,8 @@ Content-Type: application/json
 
 # 409 Conflict: Octavia (vozilo 1) je već rezervisana u tom periodu (pravilo 2).
 # Ako je seed rađen nekog ranijeg dana, datume uskladiti sa seed rezervacijom iz GET /api/rezervacije.
-POST {{RentACar.Api_HostAddress}}/api/rezervacije?klijentId={{klijentId}}
+POST {{RentACar.Api_HostAddress}}/api/rezervacije
+Authorization: Bearer {{prijavaKlijent.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -281,7 +413,8 @@ Content-Type: application/json
 ###
 
 # 201 Created: počinje tačno na dan završetka seed rezervacije (granični slučaj, dozvoljeno).
-POST {{RentACar.Api_HostAddress}}/api/rezervacije?klijentId={{klijentId}}
+POST {{RentACar.Api_HostAddress}}/api/rezervacije
+Authorization: Bearer {{prijavaKlijent.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -293,7 +426,8 @@ Content-Type: application/json
 ###
 
 # 409 Conflict: traži 3 dečja sedišta (oprema 1), postoje ukupno 2 (pravilo 5).
-POST {{RentACar.Api_HostAddress}}/api/rezervacije?klijentId={{klijentId}}
+POST {{RentACar.Api_HostAddress}}/api/rezervacije
+Authorization: Bearer {{prijavaKlijent.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -308,7 +442,8 @@ Content-Type: application/json
 ###
 
 # 400 Bad Request: datumDo pre datumOd (pravilo 3)
-POST {{RentACar.Api_HostAddress}}/api/rezervacije?klijentId={{klijentId}}
+POST {{RentACar.Api_HostAddress}}/api/rezervacije
+Authorization: Bearer {{prijavaKlijent.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -320,7 +455,8 @@ Content-Type: application/json
 ###
 
 # 400 Bad Request: datumOd u prošlosti (pravilo 3) i količina 0 (pravilo 5)
-POST {{RentACar.Api_HostAddress}}/api/rezervacije?klijentId={{klijentId}}
+POST {{RentACar.Api_HostAddress}}/api/rezervacije
+Authorization: Bearer {{prijavaKlijent.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -334,8 +470,27 @@ Content-Type: application/json
 
 ###
 
-# 204 No Content: otkazivanje sopstvene rezervacije (upisati Id rezervacije iz Location zaglavlja).
-# Tuđa ili nepostojeća rezervacija daje 404.
-DELETE {{RentACar.Api_HostAddress}}/api/rezervacije/2?klijentId={{klijentId}}
+# 403 Forbidden: administrator ne pravi rezervacije (nije klijent)
+POST {{RentACar.Api_HostAddress}}/api/rezervacije
+Authorization: Bearer {{prijavaAdmin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "voziloId": 2,
+  "datumOd": "{{$datetime "yyyy-MM-dd" 50 d}}",
+  "datumDo": "{{$datetime "yyyy-MM-dd" 51 d}}"
+}
+
+###
+
+# 404 Not Found: Jelena pokušava da otkaže Markovu rezervaciju
+DELETE {{RentACar.Api_HostAddress}}/api/rezervacije/{{novaRezervacija.response.body.$.id}}
+Authorization: Bearer {{prijavaDrugiKlijent.response.body.$.token}}
+
+###
+
+# 204 No Content: Marko otkazuje svoju rezervaciju (napravljenu zahtevom "novaRezervacija")
+DELETE {{RentACar.Api_HostAddress}}/api/rezervacije/{{novaRezervacija.response.body.$.id}}
+Authorization: Bearer {{prijavaKlijent.response.body.$.token}}
 
 ###

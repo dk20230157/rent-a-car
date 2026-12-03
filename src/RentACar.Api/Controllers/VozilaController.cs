@@ -1,14 +1,18 @@
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RentACar.Application.Dtos;
 using RentACar.Application.Dtos.Vozila;
 using RentACar.Application.Features.Vozila.DeleteVehicle;
 using RentACar.Application.Features.Vozila.GetVehicleById;
 using RentACar.Application.Features.Vozila.GetVehicles;
+using RentACar.Domain.Constants;
 
 namespace RentACar.Api.Controllers;
 
+// Izmene (kreiranje, izmena, brisanje) samo administrator; pregled je otvoren i za goste.
 [ApiController]
+[Authorize(Roles = Uloge.Admin)]
 [Route("api/vozila")]
 public class VozilaController : ControllerBase
 {
@@ -21,6 +25,7 @@ public class VozilaController : ControllerBase
 
     /// <summary>Pregled i pretraga: npr. /api/vozila?kategorijaId=1&amp;slobodnoOd=2026-12-20&amp;slobodnoDo=2026-12-23</summary>
     [HttpGet]
+    [AllowAnonymous]
     public async Task<ActionResult<IReadOnlyList<VoziloDto>>> GetAll(
         [FromQuery] int? kategorijaId,
         [FromQuery] DateOnly? slobodnoOd,
@@ -29,6 +34,7 @@ public class VozilaController : ControllerBase
         Ok((await _sender.Send(new GetVehiclesQuery(kategorijaId, slobodnoOd, slobodnoDo), cancellationToken)).ToDto());
 
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     public async Task<ActionResult<VoziloDto>> GetById(int id, CancellationToken cancellationToken) =>
         Ok((await _sender.Send(new GetVehicleByIdQuery(id), cancellationToken)).ToDto());
 

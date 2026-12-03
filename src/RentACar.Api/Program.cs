@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Authorization;
 using RentACar.Api.Auth;
 using RentACar.Api.Middleware;
 using RentACar.Application;
@@ -11,7 +12,10 @@ builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
 builder.Services.AddJwtAuthentication();
-builder.Services.AddAuthorization();
+// Zatvoreno podrazumevano: ruta bez [Authorize]/[AllowAnonymous] traži prijavljenog korisnika.
+// Ako se na novoj ruti zaboravi atribut, ona nije javna greškom.
+builder.Services.AddAuthorizationBuilder()
+    .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
 // ProblemDetails i za odgovore bez tela (401, 403, nepostojeća ruta), isti oblik kao ostale greške.
 builder.Services.AddProblemDetails();
@@ -43,7 +47,7 @@ app.UseStatusCodePages();
 if (app.Environment.IsDevelopment())
 {
     await DbSeeder.SeedAsync(app.Services);
-    app.MapOpenApi();
+    app.MapOpenApi().AllowAnonymous();
 }
 
 app.UseHttpsRedirection();

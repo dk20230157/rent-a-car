@@ -1,10 +1,13 @@
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RentACar.Application.Dtos.Nalog;
 
 namespace RentACar.Api.Controllers;
 
+// Gost se registruje i prijavljuje, pa ove rute ne traže token.
 [ApiController]
+[AllowAnonymous]
 [Route("api/nalog")]
 public class NalogController : ControllerBase
 {

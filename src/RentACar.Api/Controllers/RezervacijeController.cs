@@ -1,19 +1,23 @@
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using RentACar.Api.Auth;
 using RentACar.Application.Dtos;
 using RentACar.Application.Dtos.Rezervacije;
 using RentACar.Application.Features.Rezervacije.CancelReservation;
 using RentACar.Application.Features.Rezervacije.GetAllReservations;
 using RentACar.Application.Features.Rezervacije.GetMyReservations;
 using RentACar.Application.Features.Rezervacije.GetReservationById;
+using RentACar.Domain.Constants;
 
 namespace RentACar.Api.Controllers;
 
-// TODO(Identity/JWT): klijentId privremeno dolazi kao parametar u query stringu (?klijentId=...),
-// jer još nema prijave. U koraku Identity/JWT parametar se uklanja i klijentId se čita iz tokena
-// (claim sa Id korisnika), a akcije dobijaju [Authorize] i proveru uloge. Dok je ovako, svako može
-// da se predstavi kao bilo koji klijent: NE KORISTITI van razvoja.
+/// <summary>
+/// Sve rute traže prijavu. Id klijenta se uzima isključivo iz tokena (<see cref="ClaimsPrincipalExtensions.GetKorisnikId"/>),
+/// nikad iz zahteva, pa klijent ne može da radi u tuđe ime.
+/// </summary>
 [ApiController]
+[Authorize]
 [Route("api/rezervacije")]
 public class RezervacijeController : ControllerBase
 {
@@ -25,48 +29,44 @@ public class RezervacijeController : ControllerBase
     }
 
     /// <summary>Sve rezervacije (administrator).</summary>
-    // TODO(Identity/JWT): [Authorize(Roles = Uloge.Admin)].
     [HttpGet]
+    [Authorize(Roles = Uloge.Admin)]
     public async Task<ActionResult<IReadOnlyList<RezervacijaDto>>> GetAll(CancellationToken cancellationToken) =>
         Ok((await _sender.Send(new GetAllReservationsQuery(), cancellationToken)).ToDto());
 
     /// <summary>Rezervacije prijavljenog klijenta.</summary>
-    // TODO(Identity/JWT): klijentId iz tokena umesto iz query stringa.
     [HttpGet("moje")]
-    public async Task<ActionResult<IReadOnlyList<RezervacijaDto>>> GetMine(
-        [FromQuery] string klijentId,
-        CancellationToken cancellationToken) =>
-        Ok((await _sender.Send(new GetMyReservationsQuery(klijentId), cancellationToken)).ToDto());
+    [Authorize(Roles = Uloge.Klijent)]
+    public async Task<ActionResult<IReadOnlyList<RezervacijaDto>>> GetMine(CancellationToken cancellationToken) =>
+        Ok((await _sender.Send(new GetMyReservationsQuery(User.GetKorisnikId()), cancellationToken)).ToDto());
 
-    /// <summary>Jedna rezervacija. Bez klijentId vidi se svaka (kao administrator), sa njim samo sopstvena.</summary>
-    // TODO(Identity/JWT): administrator šalje null, klijent svoj Id iz tokena; ne iz query stringa.
+    /// <summary>
+    /// Jedna rezervacija. Administrator vidi svaku; klijent samo svoju, a tuđa je za njega 404 (kao da ne postoji).
+    /// </summary>
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<RezervacijaDto>> GetById(
-        int id,
-        [FromQuery] string? klijentId,
-        CancellationToken cancellationToken) =>
-        Ok((await _sender.Send(new GetReservationByIdQuery(id, klijentId), cancellationToken)).ToDto());
-
-    // TODO(Identity/JWT): klijentId iz tokena umesto iz query stringa.
-    [HttpPost]
-    public async Task<ActionResult<CreatedDto>> Create(
-        CreateRezervacijaRequest request,
-        [FromQuery] string klijentId,
-        CancellationToken cancellationToken)
+    [Authorize(Roles = $"{Uloge.Admin},{Uloge.Klijent}")]
+    public async Task<ActionResult<RezervacijaDto>> GetById(int id, CancellationToken cancellationToken)
     {
-        var id = await _sender.Send(request.ToCommand(klijentId), cancellationToken);
+        // null = bez provere vlasništva (administrator); inače handler proverava da je rezervacija ovog klijenta.
+        var klijentId = User.IsInRole(Uloge.Admin) ? null : User.GetKorisnikId();
+
+        return Ok((await _sender.Send(new GetReservationByIdQuery(id, klijentId), cancellationToken)).ToDto());
+    }
+
+    [HttpPost]
+    [Authorize(Roles = Uloge.Klijent)]
+    public async Task<ActionResult<CreatedDto>> Create(CreateRezervacijaRequest request, CancellationToken cancellationToken)
+    {
+        var id = await _sender.Send(request.ToCommand(User.GetKorisnikId()), cancellationToken);
         return CreatedAtAction(nameof(GetById), new { id }, new CreatedDto(id));
     }
 
     /// <summary>Otkazivanje sopstvene rezervacije.</summary>
-    // TODO(Identity/JWT): klijentId iz tokena umesto iz query stringa.
     [HttpDelete("{id:int}")]
-    public async Task<IActionResult> Cancel(
-        int id,
-        [FromQuery] string klijentId,
-        CancellationToken cancellationToken)
+    [Authorize(Roles = Uloge.Klijent)]
+    public async Task<IActionResult> Cancel(int id, CancellationToken cancellationToken)
     {
-        await _sender.Send(new CancelReservationCommand(id, klijentId), cancellationToken);
+        await _sender.Send(new CancelReservationCommand(id, User.GetKorisnikId()), cancellationToken);
         return NoContent();
     }
 }
