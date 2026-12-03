@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using RentACar.Api.Auth;
 using RentACar.Api.Middleware;
 using RentACar.Application;
 using RentACar.Infrastructure;
@@ -8,6 +9,12 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+
+builder.Services.AddJwtAuthentication();
+builder.Services.AddAuthorization();
+
+// ProblemDetails i za odgovore bez tela (401, 403, nepostojeća ruta), isti oblik kao ostale greške.
+builder.Services.AddProblemDetails();
 
 builder.Services
     .AddControllers(options =>
@@ -27,8 +34,11 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-// Prvi u nizu: hvata izuzetke iz svega što sledi (kontroleri, MediatR, handleri) i vraća 400/404/409/500.
+// Prvi u nizu: hvata izuzetke iz svega što sledi (kontroleri, MediatR, handleri) i vraća 400/401/404/409/500.
 app.UseMiddleware<ExceptionHandlingMiddleware>();
+
+// Prazni odgovori sa greškom (npr. 401 od JWT-a, 403) dobijaju telo u formatu ProblemDetails.
+app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment())
 {
@@ -38,6 +48,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+// Redosled je bitan: prvo se iz tokena utvrdi ko je korisnik, pa se onda proverava šta sme.
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
