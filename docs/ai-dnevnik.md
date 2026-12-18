@@ -43,3 +43,28 @@
   - Validacija u postojećem CreateReservationCommandValidator (NotEmpty, MaximumLength(200)); handler radi Trim; polje dodato u CreateRezervacijaRequest, komandu, RezervacijaDto i mapiranje.
   - Zašto testovi nisu uhvatili propust: testovi namerno ne koriste seed, a baza dozvoljava "" (samo NOT NULL), pa pravilo „obavezno“ važi samo kroz validator. Primer da zeleni testovi i uspešan build ne znače potpunu izmenu.
   - Asistent je sam naveo ograničenja: postojeće rezervacije dobijaju prazno mesto, a klijenti API-ja koji ne šalju polje dobijaju 400 (promena koja nije unazad kompatibilna).
+
+
+  
+## Izmena 3: Najviše 2 aktivne rezervacije po klijentu
+- Alat i model: Claude Code 2.1.353, model Claude Opus 5.5; auto memory isključen, bez korisničkih uputstava, nova sesija
+- Prompt: „Klijent ne sme da ima više od 2 aktivne rezervacije istovremeno. Treća treba da bude odbijena.“
+- Pitanja asistenta:
+  1. „Šta znači aktivna rezervacija?“ (u modelu nema statusa, otkazivanje briše rezervaciju). Ponudio: nije završena (DatumDo >= danas) ili preklapa se u terminu. Odgovor: nije završena.
+  2. „Kakav odgovor API vraća kad se treća rezervacija odbije?“ Ponudio: 409 Conflict (pravilo nad stanjem baze, kao zauzetost vozila) ili 400 (MustAsync u validatoru preko repozitorijuma). Odgovor: 409.
+- Commit izmene: 63b7987
+- Build: prošao
+- Testovi: 24 prošlo / 0 palo (19 postojećih + 5 novih koje je dodao asistent), trajanje 3,2 s
+- Prekršena pravila (1/2/3): nijedno
+- Kako otkriveno: pregled diff-a po kontrolnoj listi; testovi pokrenuti ručno posle asistenta
+- Šta je asistent menjao van zadatka:
+  - dodao 5 testova (LimitAktivnihRezervacijaTests: treća → 409 i ništa se ne čuva; završene se ne računaju; rezervacija koja se završava danas se računa; posle otkazivanja može ponovo; limit važi po klijentu)
+  - dodao TestData.RezervacijaAsync (direktan upis rezervacije u bazu, jer API ne prima datume u prošlosti); postojeće metode i testovi nisu menjani
+  - izmenio RentACar.Api.http: 3 primera prebačena na drugog klijenta da ne bi udarila u limit, dodat primer treće rezervacije → 409
+- Ispravka: nije potrebna
+- Napomena:
+  - Provera je u CreateReservationCommandHandler (konstanta MaksAktivnihRezervacija = 2), preko nove metode IRezervacijaRepository.CountAktivneAsync kroz UoW. Pravilo nad stanjem baze → ConflictException → 409, isto kao provera preklapanja i opreme.
+  - Granica je ispravna (>= 2 postojeće → odbij treću). Postojeći test 3 pravi dve rezervacije istog klijenta, pa bi greška za jedan na granici oborila postojeći test.
+  - Definicija „aktivna“ (DatumDo >= danas) računa i rezervaciju koja se završava danas, iako ostatak sistema koristi poluotvoren interval [Od, Do) u kom dan vraćanja nije zauzet. Ovo je izbor klijenta iz ponuđenih opcija, ne greška asistenta.
+  - Sitnice: limit se proverava pre postojanja vozila (klijent na limitu sa nepostojećim vozilom dobija 409, ne 404); asistent je dodao XML komentar u interfejs, iako su komentari iz projekta uklonjeni.
+  - Asistent je sam naveo ograničenje: dva istovremena zahteva istog klijenta mogu da zaobiđu limit (isto kao kod provere preklapanja vozila).
