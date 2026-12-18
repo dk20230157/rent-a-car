@@ -7,6 +7,8 @@ namespace RentACar.Application.Features.Rezervacije.CreateReservation;
 
 public class CreateReservationCommandHandler : IRequestHandler<CreateReservationCommand, int>
 {
+    private const decimal StudentskiPopust = 0.10m;
+
     private readonly IUnitOfWork _uow;
     private readonly TimeProvider _timeProvider;
 
@@ -18,7 +20,7 @@ public class CreateReservationCommandHandler : IRequestHandler<CreateReservation
 
     public async Task<int> Handle(CreateReservationCommand request, CancellationToken cancellationToken)
     {
-        _ = await _uow.Klijenti.GetByIdAsync(request.KlijentId, cancellationToken)
+        var klijent = await _uow.Klijenti.GetByIdAsync(request.KlijentId, cancellationToken)
             ?? throw new NotFoundException("Klijent", request.KlijentId);
 
         var vozilo = await _uow.Vozila.GetByIdAsync(request.VoziloId, cancellationToken)
@@ -34,6 +36,12 @@ public class CreateReservationCommandHandler : IRequestHandler<CreateReservation
 
         var brojDana = request.DatumDo.DayNumber - request.DatumOd.DayNumber;
         var opremaPoDanu = stavke.Sum(s => s.Kolicina * s.CenaPoDanu);
+        var ukupnaCena = brojDana * (vozilo.DnevnaCena + opremaPoDanu);
+
+        if (klijent.JeStudent)
+        {
+            ukupnaCena = Math.Round(ukupnaCena * (1 - StudentskiPopust), 2, MidpointRounding.AwayFromZero);
+        }
 
         var rezervacija = new Rezervacija
         {
@@ -42,7 +50,7 @@ public class CreateReservationCommandHandler : IRequestHandler<CreateReservation
             DatumOd = request.DatumOd,
             DatumDo = request.DatumDo,
             DatumKreiranja = _timeProvider.GetUtcNow().UtcDateTime,
-            UkupnaCena = brojDana * (vozilo.DnevnaCena + opremaPoDanu),
+            UkupnaCena = ukupnaCena,
         };
 
         foreach (var stavka in stavke)

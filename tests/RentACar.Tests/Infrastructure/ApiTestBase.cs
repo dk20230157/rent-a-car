@@ -45,14 +45,18 @@ public abstract class ApiTestBase : IAsyncLifetime
         await Factory.DisposeAsync();
     }
 
-    protected async Task<HttpClient> RegistrujKlijentaAsync(string email)
+    protected async Task<HttpClient> RegistrujKlijentaAsync(string email) =>
+        (await RegistrujKlijentaSaIdAsync(email)).Klijent;
+
+    protected async Task<(HttpClient Klijent, string Id)> RegistrujKlijentaSaIdAsync(string email)
     {
         var registracija = await Gost.PostAsJsonAsync(
             "/api/nalog/registracija",
             new RegistracijaRequest(email, Lozinka, "Test Klijent"));
         registracija.EnsureSuccessStatusCode();
+        var registrovan = await registracija.Content.ReadFromJsonAsync<RegistrovanKlijentDto>();
 
-        return await PrijaviAsync(email);
+        return (await PrijaviAsync(email), registrovan!.Id);
     }
 
     protected async Task<HttpClient> NapraviAdminaAsync(string email)
