@@ -15,4 +15,7 @@ public interface IRezervacijaRepository : IRepository<Rezervacija>
         DateOnly datumOd,
         DateOnly datumDo,
         CancellationToken cancellationToken = default);
+
+    /// <summary>Broj rezervacija klijenta koje nisu završene (DatumDo je danas ili kasnije).</summary>
+    Task<int> CountAktivneAsync(string klijentId, DateOnly danas, CancellationToken cancellationToken = default);
 }

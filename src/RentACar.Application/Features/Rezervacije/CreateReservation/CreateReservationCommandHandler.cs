@@ -8,6 +8,7 @@ namespace RentACar.Application.Features.Rezervacije.CreateReservation;
 public class CreateReservationCommandHandler : IRequestHandler<CreateReservationCommand, int>
 {
     private const decimal StudentskiPopust = 0.10m;
+    private const int MaksAktivnihRezervacija = 2;
 
     private readonly IUnitOfWork _uow;
     private readonly TimeProvider _timeProvider;
@@ -22,6 +23,13 @@ public class CreateReservationCommandHandler : IRequestHandler<CreateReservation
     {
         var klijent = await _uow.Klijenti.GetByIdAsync(request.KlijentId, cancellationToken)
             ?? throw new NotFoundException("Klijent", request.KlijentId);
+
+        var danas = DateOnly.FromDateTime(_timeProvider.GetLocalNow().DateTime);
+        if (await _uow.Rezervacije.CountAktivneAsync(klijent.Id, danas, cancellationToken) >= MaksAktivnihRezervacija)
+        {
+            throw new ConflictException(
+                $"Klijent može imati najviše {MaksAktivnihRezervacija} aktivne rezervacije istovremeno.");
+        }
 
         var vozilo = await _uow.Vozila.GetByIdAsync(request.VoziloId, cancellationToken)
             ?? throw new NotFoundException("Vozilo", request.VoziloId);

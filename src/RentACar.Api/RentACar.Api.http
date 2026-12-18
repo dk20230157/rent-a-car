@@ -356,7 +356,7 @@ Content-Type: application/json
 ###
 
 POST {{RentACar.Api_HostAddress}}/api/rezervacije
-Authorization: Bearer {{prijavaKlijent.response.body.$.token}}
+Authorization: Bearer {{prijavaDrugiKlijent.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -369,7 +369,7 @@ Content-Type: application/json
 ###
 
 POST {{RentACar.Api_HostAddress}}/api/rezervacije
-Authorization: Bearer {{prijavaKlijent.response.body.$.token}}
+Authorization: Bearer {{prijavaDrugiKlijent.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -382,7 +382,7 @@ Content-Type: application/json
 ###
 
 POST {{RentACar.Api_HostAddress}}/api/rezervacije
-Authorization: Bearer {{prijavaKlijent.response.body.$.token}}
+Authorization: Bearer {{prijavaDrugiKlijent.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -393,6 +393,20 @@ Content-Type: application/json
   "oprema": [
     { "dodatnaOpremaId": 1, "kolicina": 3 }
   ]
+}
+
+###
+
+# Treca aktivna rezervacija istog klijenta (seed + novaRezervacija vec postoje) -> 409
+POST {{RentACar.Api_HostAddress}}/api/rezervacije
+Authorization: Bearer {{prijavaKlijent.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "voziloId": 3,
+  "datumOd": "{{$datetime "yyyy-MM-dd" 60 d}}",
+  "datumDo": "{{$datetime "yyyy-MM-dd" 62 d}}",
+  "mestoPreuzimanja": "Beograd, centar"
 }
 
 ###

@@ -43,6 +43,21 @@ public class TestData
         return oprema.Id;
     }
 
+    public async Task<int> RezervacijaAsync(string klijentId, int voziloId, DateOnly datumOd, DateOnly datumDo)
+    {
+        var rezervacija = new Rezervacija
+        {
+            KlijentId = klijentId,
+            VoziloId = voziloId,
+            DatumOd = datumOd,
+            DatumDo = datumDo,
+            MestoPreuzimanja = "Test",
+            DatumKreiranja = DateTime.UtcNow,
+        };
+        await SacuvajAsync(db => db.Rezervacije.Add(rezervacija));
+        return rezervacija.Id;
+    }
+
     public Task<int> BrojRezervacijaAsync() => CitajAsync(db => db.Rezervacije.CountAsync());
 
     public Task<int> BrojStavkiOpremeAsync() => CitajAsync(db => db.RezervacijeOprema.CountAsync());

@@ -37,6 +37,14 @@ public class RezervacijaRepository : Repository<Rezervacija>, IRezervacijaReposi
             r => r.VoziloId == voziloId && r.DatumOd < datumDo && datumOd < r.DatumDo,
             cancellationToken);
 
+    public Task<int> CountAktivneAsync(
+        string klijentId,
+        DateOnly danas,
+        CancellationToken cancellationToken = default) =>
+        Db.Rezervacije.CountAsync(
+            r => r.KlijentId == klijentId && r.DatumDo >= danas,
+            cancellationToken);
+
     private static IQueryable<Rezervacija> WithDetails(IQueryable<Rezervacija> query) =>
         query
             .Include(r => r.Vozilo)
