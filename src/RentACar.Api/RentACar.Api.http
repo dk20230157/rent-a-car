@@ -332,7 +332,8 @@ Content-Type: application/json
 {
   "voziloId": 2,
   "datumOd": "{{$datetime "yyyy-MM-dd" 20 d}}",
-  "datumDo": "{{$datetime "yyyy-MM-dd" 23 d}}"
+  "datumDo": "{{$datetime "yyyy-MM-dd" 23 d}}",
+  "mestoPreuzimanja": "Beograd, centar"
 }
 
 ###
@@ -346,6 +347,7 @@ Content-Type: application/json
   "voziloId": 2,
   "datumOd": "{{$datetime "yyyy-MM-dd" 20 d}}",
   "datumDo": "{{$datetime "yyyy-MM-dd" 23 d}}",
+  "mestoPreuzimanja": "Beograd, centar",
   "oprema": [
     { "dodatnaOpremaId": 2, "kolicina": 1 }
   ]
@@ -360,7 +362,8 @@ Content-Type: application/json
 {
   "voziloId": 1,
   "datumOd": "{{$datetime "yyyy-MM-dd" 8 d}}",
-  "datumDo": "{{$datetime "yyyy-MM-dd" 12 d}}"
+  "datumDo": "{{$datetime "yyyy-MM-dd" 12 d}}",
+  "mestoPreuzimanja": "Beograd, centar"
 }
 
 ###
@@ -372,7 +375,8 @@ Content-Type: application/json
 {
   "voziloId": 1,
   "datumOd": "{{$datetime "yyyy-MM-dd" 10 d}}",
-  "datumDo": "{{$datetime "yyyy-MM-dd" 12 d}}"
+  "datumDo": "{{$datetime "yyyy-MM-dd" 12 d}}",
+  "mestoPreuzimanja": "Beograd, centar"
 }
 
 ###
@@ -385,6 +389,7 @@ Content-Type: application/json
   "voziloId": 3,
   "datumOd": "{{$datetime "yyyy-MM-dd" 30 d}}",
   "datumDo": "{{$datetime "yyyy-MM-dd" 32 d}}",
+  "mestoPreuzimanja": "Beograd, centar",
   "oprema": [
     { "dodatnaOpremaId": 1, "kolicina": 3 }
   ]
@@ -399,7 +404,8 @@ Content-Type: application/json
 {
   "voziloId": 2,
   "datumOd": "{{$datetime "yyyy-MM-dd" 40 d}}",
-  "datumDo": "{{$datetime "yyyy-MM-dd" 38 d}}"
+  "datumDo": "{{$datetime "yyyy-MM-dd" 38 d}}",
+  "mestoPreuzimanja": "Beograd, centar"
 }
 
 ###
@@ -412,6 +418,7 @@ Content-Type: application/json
   "voziloId": 2,
   "datumOd": "{{$datetime "yyyy-MM-dd" -1 d}}",
   "datumDo": "{{$datetime "yyyy-MM-dd" 2 d}}",
+  "mestoPreuzimanja": "Beograd, centar",
   "oprema": [
     { "dodatnaOpremaId": 2, "kolicina": 0 }
   ]
@@ -426,7 +433,8 @@ Content-Type: application/json
 {
   "voziloId": 2,
   "datumOd": "{{$datetime "yyyy-MM-dd" 50 d}}",
-  "datumDo": "{{$datetime "yyyy-MM-dd" 51 d}}"
+  "datumDo": "{{$datetime "yyyy-MM-dd" 51 d}}",
+  "mestoPreuzimanja": "Beograd, centar"
 }
 
 ###

@@ -9,6 +9,7 @@ public static class RezervacijaMapping
             rezervacija.Id,
             rezervacija.DatumOd,
             rezervacija.DatumDo,
+            rezervacija.MestoPreuzimanja,
             rezervacija.UkupnaCena,
             DateTime.SpecifyKind(rezervacija.DatumKreiranja, DateTimeKind.Utc),
             rezervacija.VoziloId,

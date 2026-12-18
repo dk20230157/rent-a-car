@@ -23,6 +23,10 @@ public class CreateReservationCommandValidator : AbstractValidator<CreateReserva
             .GreaterThan(c => c.DatumOd)
             .WithMessage("Datum završetka mora biti posle datuma početka.");
 
+        RuleFor(c => c.MestoPreuzimanja)
+            .NotEmpty().WithMessage(Poruke.Obavezno)
+            .MaximumLength(200).WithMessage(Poruke.NajviseZnakova);
+
         RuleFor(c => c.Oprema)
             .NotNull().WithMessage(Poruke.Obavezno);
 

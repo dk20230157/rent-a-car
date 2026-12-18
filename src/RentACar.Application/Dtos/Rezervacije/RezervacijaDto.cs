@@ -4,6 +4,7 @@ public record RezervacijaDto(
     int Id,
     DateOnly DatumOd,
     DateOnly DatumDo,
+    string MestoPreuzimanja,
     decimal UkupnaCena,
     DateTime DatumKreiranja,
     int VoziloId,

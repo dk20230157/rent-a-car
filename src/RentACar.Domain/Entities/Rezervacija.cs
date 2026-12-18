@@ -5,6 +5,7 @@ public class Rezervacija
     public int Id { get; set; }
     public DateOnly DatumOd { get; set; }
     public DateOnly DatumDo { get; set; }
+    public string MestoPreuzimanja { get; set; } = string.Empty;
     public decimal UkupnaCena { get; set; }
     public DateTime DatumKreiranja { get; set; }
 

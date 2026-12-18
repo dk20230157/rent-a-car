@@ -14,6 +14,8 @@ public abstract class ApiTestBase : IAsyncLifetime
 {
     protected const string Lozinka = "Test123!lozinka";
 
+    protected const string MestoPreuzimanja = "Aerodrom Nikola Tesla";
+
     protected RentACarApiFactory Factory { get; } = new();
 
     protected HttpClient Gost { get; private set; } = null!;
@@ -81,7 +83,7 @@ public abstract class ApiTestBase : IAsyncLifetime
         params StavkaOpremeRequest[] oprema) =>
         klijent.PostAsJsonAsync(
             "/api/rezervacije",
-            new CreateRezervacijaRequest(voziloId, datumOd, datumDo, oprema));
+            new CreateRezervacijaRequest(voziloId, datumOd, datumDo, MestoPreuzimanja, oprema));
 
     protected static async Task<int> IdIzOdgovoraAsync(HttpResponseMessage odgovor)
     {

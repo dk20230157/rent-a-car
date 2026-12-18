@@ -49,6 +49,7 @@ public class CreateReservationCommandHandler : IRequestHandler<CreateReservation
             VoziloId = vozilo.Id,
             DatumOd = request.DatumOd,
             DatumDo = request.DatumDo,
+            MestoPreuzimanja = request.MestoPreuzimanja.Trim(),
             DatumKreiranja = _timeProvider.GetUtcNow().UtcDateTime,
             UkupnaCena = ukupnaCena,
         };

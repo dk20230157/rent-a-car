@@ -6,6 +6,7 @@ public record CreateRezervacijaRequest(
     int VoziloId,
     DateOnly DatumOd,
     DateOnly DatumDo,
+    string MestoPreuzimanja,
     IReadOnlyList<StavkaOpremeRequest>? Oprema)
 {
     public CreateReservationCommand ToCommand(string klijentId) =>
@@ -14,6 +15,7 @@ public record CreateRezervacijaRequest(
             VoziloId,
             DatumOd,
             DatumDo,
+            MestoPreuzimanja,
             (Oprema ?? []).Select(s => new StavkaOpreme(s.DodatnaOpremaId, s.Kolicina)).ToList());
 }
 

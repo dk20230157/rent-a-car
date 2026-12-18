@@ -10,6 +10,10 @@ public class RezervacijaConfiguration : IEntityTypeConfiguration<Rezervacija>
     {
         builder.ToTable("Rezervacije");
 
+        builder.Property(r => r.MestoPreuzimanja)
+            .IsRequired()
+            .HasMaxLength(200);
+
         builder.HasOne(r => r.Vozilo)
             .WithMany(v => v.Rezervacije)
             .HasForeignKey(r => r.VoziloId)

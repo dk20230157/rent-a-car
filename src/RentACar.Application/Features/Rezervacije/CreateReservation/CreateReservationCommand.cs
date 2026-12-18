@@ -7,6 +7,7 @@ public record CreateReservationCommand(
     int VoziloId,
     DateOnly DatumOd,
     DateOnly DatumDo,
+    string MestoPreuzimanja,
     IReadOnlyList<StavkaOpreme> Oprema) : IRequest<int>;
 
 public record StavkaOpreme(int DodatnaOpremaId, int Kolicina);
