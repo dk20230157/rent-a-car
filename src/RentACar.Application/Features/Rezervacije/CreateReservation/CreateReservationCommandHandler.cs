@@ -5,10 +5,6 @@ using RentACar.Domain.Entities;
 
 namespace RentACar.Application.Features.Rezervacije.CreateReservation;
 
-/// <summary>
-/// Pravila koja ne zavise od baze (datumi, količina) proverava validator pre handlera.
-/// Ovde su pravila koja traže bazu: postojanje, preklapanje (pravilo 2) i dostupnost opreme (pravilo 5).
-/// </summary>
 public class CreateReservationCommandHandler : IRequestHandler<CreateReservationCommand, int>
 {
     private readonly IUnitOfWork _uow;
@@ -28,7 +24,6 @@ public class CreateReservationCommandHandler : IRequestHandler<CreateReservation
         var vozilo = await _uow.Vozila.GetByIdAsync(request.VoziloId, cancellationToken)
             ?? throw new NotFoundException("Vozilo", request.VoziloId);
 
-        // Pravilo 2: period [DatumOd, DatumDo) ne sme da se preklapa sa postojećom rezervacijom vozila.
         if (await _uow.Rezervacije.HasOverlapAsync(vozilo.Id, request.DatumOd, request.DatumDo, cancellationToken))
         {
             throw new ConflictException(
@@ -37,8 +32,6 @@ public class CreateReservationCommandHandler : IRequestHandler<CreateReservation
 
         var stavke = await NapraviStavkeOpremeAsync(request, cancellationToken);
 
-        // Pravilo 1: brojDana × (DnevnaCena + Σ Kolicina × CenaPoDanu); dan vraćanja se ne računa.
-        // Validator garantuje DatumDo > DatumOd, pa je brojDana najmanje 1.
         var brojDana = request.DatumDo.DayNumber - request.DatumOd.DayNumber;
         var opremaPoDanu = stavke.Sum(s => s.Kolicina * s.CenaPoDanu);
 
@@ -49,7 +42,6 @@ public class CreateReservationCommandHandler : IRequestHandler<CreateReservation
             DatumOd = request.DatumOd,
             DatumDo = request.DatumDo,
             DatumKreiranja = _timeProvider.GetUtcNow().UtcDateTime,
-            // Pravilo 4: cena se računa i čuva sada; kasnija promena cena je ne menja.
             UkupnaCena = brojDana * (vozilo.DnevnaCena + opremaPoDanu),
         };
 
@@ -58,7 +50,6 @@ public class CreateReservationCommandHandler : IRequestHandler<CreateReservation
             rezervacija.Oprema.Add(stavka);
         }
 
-        // Rezervacija i sve stavke opreme se upisuju zajedno, u jednoj transakciji.
         _uow.Rezervacije.Add(rezervacija);
         await _uow.SaveChangesAsync(cancellationToken);
 
@@ -89,7 +80,6 @@ public class CreateReservationCommandHandler : IRequestHandler<CreateReservation
         {
             var oprema = opremaPoId[trazeno.DodatnaOpremaId];
 
-            // Pravilo 5: dostupno = UkupnoKomada − količina u rezervacijama koje se preklapaju sa periodom.
             var rezervisano = await _uow.DodatnaOprema.GetRezervisanoKomadaAsync(
                 oprema.Id, request.DatumOd, request.DatumDo, cancellationToken);
             var dostupno = oprema.UkupnoKomada - rezervisano;
@@ -104,7 +94,6 @@ public class CreateReservationCommandHandler : IRequestHandler<CreateReservation
             {
                 DodatnaOpremaId = oprema.Id,
                 Kolicina = trazeno.Kolicina,
-                // Pravilo 4: cena opreme se kopira u stavku u trenutku rezervacije.
                 CenaPoDanu = oprema.CenaPoDanu,
             });
         }

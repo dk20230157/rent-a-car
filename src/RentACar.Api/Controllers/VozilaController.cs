@@ -10,7 +10,6 @@ using RentACar.Domain.Constants;
 
 namespace RentACar.Api.Controllers;
 
-// Izmene (kreiranje, izmena, brisanje) samo administrator; pregled je otvoren i za goste.
 [ApiController]
 [Authorize(Roles = Uloge.Admin)]
 [Route("api/vozila")]
@@ -23,7 +22,6 @@ public class VozilaController : ControllerBase
         _sender = sender;
     }
 
-    /// <summary>Pregled i pretraga: npr. /api/vozila?kategorijaId=1&amp;slobodnoOd=2026-12-20&amp;slobodnoDo=2026-12-23</summary>
     [HttpGet]
     [AllowAnonymous]
     public async Task<ActionResult<IReadOnlyList<VoziloDto>>> GetAll(

@@ -3,7 +3,6 @@ using RentACar.Application.Common.Validation;
 
 namespace RentACar.Application.Features.Vozila;
 
-/// <summary>Pravila za podatke vozila, zajednička za kreiranje i izmenu.</summary>
 public abstract class VoziloPodaciValidator<T> : AbstractValidator<T>
     where T : IVoziloPodaci
 {
@@ -12,7 +11,6 @@ public abstract class VoziloPodaciValidator<T> : AbstractValidator<T>
         RuleFor(v => v.Tip)
             .IsInEnum().WithMessage("Tip vozila mora biti Automobil ili Kombi.");
 
-        // Dužine su iste kao u konfiguraciji baze (VoziloConfiguration).
         RuleFor(v => v.Marka)
             .NotEmpty().WithMessage(Poruke.Obavezno)
             .MaximumLength(50).WithMessage(Poruke.NajviseZnakova);
@@ -32,7 +30,6 @@ public abstract class VoziloPodaciValidator<T> : AbstractValidator<T>
         RuleFor(v => v.KategorijaVozilaId)
             .GreaterThan(0).WithMessage(Poruke.NeispravanId);
 
-        // Svaki tip vozila ima svoje polje; polje drugog tipa ne sme biti zadato.
         When(v => v.Tip == TipVozila.Automobil, () =>
         {
             RuleFor(v => v.BrojSedista)

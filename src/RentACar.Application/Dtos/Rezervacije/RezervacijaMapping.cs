@@ -10,7 +10,6 @@ public static class RezervacijaMapping
             rezervacija.DatumOd,
             rezervacija.DatumDo,
             rezervacija.UkupnaCena,
-            // U bazi se čuva UTC; EF ga vraća bez oznake zone, pa se ovde označava da bi JSON imao "Z".
             DateTime.SpecifyKind(rezervacija.DatumKreiranja, DateTimeKind.Utc),
             rezervacija.VoziloId,
             $"{rezervacija.Vozilo.Marka} {rezervacija.Vozilo.Model}",

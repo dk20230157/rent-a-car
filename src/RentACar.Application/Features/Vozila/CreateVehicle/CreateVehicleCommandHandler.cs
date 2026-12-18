@@ -24,7 +24,6 @@ public class CreateVehicleCommandHandler : IRequestHandler<CreateVehicleCommand,
             throw new ConflictException($"Vozilo sa registracijom '{request.Registracija}' već postoji.");
         }
 
-        // Validator garantuje da je popunjeno polje koje odgovara tipu vozila.
         Vozilo vozilo = request.Tip switch
         {
             TipVozila.Automobil => new Automobil { BrojSedista = request.BrojSedista!.Value },

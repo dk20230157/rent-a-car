@@ -1,8 +1,5 @@
 namespace RentACar.Domain.Entities;
 
-/// <summary>
-/// M:N veza rezervacije i dodatne opreme. CenaPoDanu je cena opreme u trenutku rezervacije.
-/// </summary>
 public class RezervacijaOprema
 {
     public int RezervacijaId { get; set; }

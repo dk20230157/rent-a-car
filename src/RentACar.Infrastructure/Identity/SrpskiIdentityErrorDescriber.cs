@@ -2,10 +2,6 @@ using Microsoft.AspNetCore.Identity;
 
 namespace RentACar.Infrastructure.Identity;
 
-/// <summary>
-/// Poruke Identity-ja na srpskom (podrazumevane su na engleskom). Menjaju se samo poruke koje korisnik
-/// može da dobije pri registraciji; same provere ostaju Identity-jeve.
-/// </summary>
 public class SrpskiIdentityErrorDescriber : IdentityErrorDescriber
 {
     public override IdentityError PasswordTooShort(int length) =>

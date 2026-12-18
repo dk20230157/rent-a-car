@@ -2,9 +2,6 @@ using RentACar.Application.Abstractions.Persistence;
 
 namespace RentACar.Infrastructure.Persistence.Repositories;
 
-/// <summary>
-/// Osnovna implementacija. Ne poziva SaveChanges: to radi samo <see cref="UnitOfWork"/>.
-/// </summary>
 public abstract class Repository<TEntity> : IRepository<TEntity>
     where TEntity : class
 {

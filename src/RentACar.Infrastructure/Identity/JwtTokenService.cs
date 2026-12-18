@@ -7,7 +7,6 @@ using RentACar.Application.Abstractions.Identity;
 
 namespace RentACar.Infrastructure.Identity;
 
-/// <summary>Pravi JWT potpisan HMAC-SHA256 ključem iz konfiguracije.</summary>
 public class JwtTokenService : ITokenService
 {
     private readonly JwtOptions _options;

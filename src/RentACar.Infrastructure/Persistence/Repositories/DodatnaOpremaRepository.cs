@@ -36,7 +36,6 @@ public class DodatnaOpremaRepository : Repository<DodatnaOprema>, IDodatnaOprema
         DateOnly datumOd,
         DateOnly datumDo,
         CancellationToken cancellationToken = default) =>
-        // Isti uslov preklapanja kao u RezervacijaRepository.HasOverlapAsync.
         await Db.RezervacijeOprema
             .Where(ro => ro.DodatnaOpremaId == dodatnaOpremaId
                 && ro.Rezervacija.DatumOd < datumDo

@@ -2,10 +2,6 @@ using RentACar.Application.Abstractions.Persistence;
 
 namespace RentACar.Infrastructure.Persistence;
 
-/// <summary>
-/// Svi repozitorijumi i UnitOfWork u istom zahtevu (scope) dele isti <see cref="RentACarDbContext"/>,
-/// pa jedan poziv <see cref="SaveChangesAsync"/> upisuje sve promene u jednoj transakciji.
-/// </summary>
 public class UnitOfWork : IUnitOfWork
 {
     private readonly RentACarDbContext _db;

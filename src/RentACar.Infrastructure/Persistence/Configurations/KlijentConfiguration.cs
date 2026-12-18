@@ -19,7 +19,6 @@ public class KlijentConfiguration : IEntityTypeConfiguration<Klijent>
             .IsRequired()
             .HasMaxLength(100);
 
-        // 1:1 sa Identity korisnikom: Klijent.Id je ujedno strani ključ na AspNetUsers.Id.
         builder.HasOne<IdentityUser>()
             .WithOne()
             .HasForeignKey<Klijent>(k => k.Id);

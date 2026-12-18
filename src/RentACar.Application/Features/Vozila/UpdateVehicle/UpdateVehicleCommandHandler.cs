@@ -27,7 +27,6 @@ public class UpdateVehicleCommandHandler : IRequestHandler<UpdateVehicleCommand>
             throw new ConflictException($"Vozilo sa registracijom '{request.Registracija}' već postoji.");
         }
 
-        // TPH: tip (podklasa) postojećeg reda ne može da se promeni.
         switch (vozilo)
         {
             case Automobil automobil when request.Tip == TipVozila.Automobil:
@@ -43,7 +42,6 @@ public class UpdateVehicleCommandHandler : IRequestHandler<UpdateVehicleCommand>
         vozilo.Marka = request.Marka;
         vozilo.Model = request.Model;
         vozilo.Registracija = request.Registracija;
-        // Pravilo 4: nova dnevna cena ne menja UkupnaCena postojećih rezervacija (ona je sačuvana).
         vozilo.DnevnaCena = request.DnevnaCena;
         vozilo.KategorijaVozilaId = request.KategorijaVozilaId;
 

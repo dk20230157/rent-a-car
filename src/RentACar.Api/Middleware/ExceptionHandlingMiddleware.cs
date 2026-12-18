@@ -4,17 +4,6 @@ using RentACar.Application.Common.Exceptions;
 
 namespace RentACar.Api.Middleware;
 
-/// <summary>
-/// Pretvara izuzetke iz Application sloja u HTTP odgovore u formatu ProblemDetails (RFC 9457):
-/// <list type="bullet">
-/// <item><see cref="ValidationException"/> (FluentValidation) → 400 sa listom grešaka po poljima</item>
-/// <item><see cref="NotFoundException"/> → 404</item>
-/// <item><see cref="ConflictException"/> → 409</item>
-/// <item><see cref="UnauthorizedException"/> (neuspešna prijava) → 401</item>
-/// <item>sve ostalo → 500, bez detalja greške u odgovoru (detalji idu samo u log)</item>
-/// </list>
-/// Kontroleri i handleri zato ne hvataju izuzetke i ne biraju statusne kodove za greške.
-/// </summary>
 public class ExceptionHandlingMiddleware
 {
     private readonly RequestDelegate _next;
@@ -87,9 +76,6 @@ public class ExceptionHandlingMiddleware
         },
     };
 
-    /// <summary>
-    /// Greške grupisane po polju, sa imenom polja kao u JSON-u (camelCase), npr. "oprema[0].kolicina".
-    /// </summary>
     private static Dictionary<string, string[]> GroupErrors(ValidationException exception) =>
         exception.Errors
             .GroupBy(e => ToJsonPath(e.PropertyName))

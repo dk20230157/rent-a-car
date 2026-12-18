@@ -9,10 +9,6 @@ using RentACar.Domain.Entities;
 
 namespace RentACar.Application.Features.Nalog.Register;
 
-/// <summary>
-/// Pravi Identity korisnika sa ulogom Klijent i red u tabeli Klijenti sa istim Id-jem, sve u jednoj transakciji:
-/// ako bilo koji korak ne uspe, ne ostaje ni korisnik bez klijenta ni klijent bez korisnika.
-/// </summary>
 public class RegisterCommandHandler : IRequestHandler<RegisterCommand, string>
 {
     private readonly IUnitOfWork _uow;
@@ -43,7 +39,6 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, string>
 
         if (!rezultat.Uspeh)
         {
-            // Npr. lozinka ne ispunjava pravila Identity-ja → 400, isto kao greške validatora.
             throw new ValidationException(
                 rezultat.Greske.Select(g => new ValidationFailure(g.Polje, g.Poruka)));
         }

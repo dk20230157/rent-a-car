@@ -18,7 +18,6 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, TokenDto>
 
     public async Task<TokenDto> Handle(LoginCommand request, CancellationToken cancellationToken)
     {
-        // Ista poruka i za nepostojeći email i za pogrešnu lozinku: odgovor ne otkriva koji nalozi postoje.
         var korisnik = await _identity.ProveriLozinkuAsync(request.Email, request.Lozinka, cancellationToken)
             ?? throw new UnauthorizedException("Pogrešan email ili lozinka.");
 

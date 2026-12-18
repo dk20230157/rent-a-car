@@ -18,7 +18,6 @@ public class GetReservationByIdQueryHandler : IRequestHandler<GetReservationById
     {
         var rezervacija = await _uow.Rezervacije.GetByIdAsync(request.Id, cancellationToken);
 
-        // Pravilo 7: klijent vidi samo svoje rezervacije. Tuđa se tretira kao nepostojeća (404).
         if (rezervacija is null || (request.KlijentId is not null && rezervacija.KlijentId != request.KlijentId))
         {
             throw new NotFoundException("Rezervacija", request.Id);

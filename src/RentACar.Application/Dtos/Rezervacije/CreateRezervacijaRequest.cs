@@ -2,10 +2,6 @@ using RentACar.Application.Features.Rezervacije.CreateReservation;
 
 namespace RentACar.Application.Dtos.Rezervacije;
 
-/// <summary>
-/// Telo zahteva POST /api/rezervacije. Nema KlijentId: klijent se ne zadaje u telu zahteva.
-/// Oprema je opciona.
-/// </summary>
 public record CreateRezervacijaRequest(
     int VoziloId,
     DateOnly DatumOd,

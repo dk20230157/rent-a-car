@@ -34,7 +34,6 @@ public class VoziloRepository : Repository<Vozilo>, IVoziloRepository
 
         if (slobodnoOd is { } od && slobodnoDo is { } @do)
         {
-            // Isti uslov preklapanja kao u RezervacijaRepository.HasOverlapAsync.
             query = query.Where(v => !v.Rezervacije.Any(r => r.DatumOd < @do && od < r.DatumDo));
         }
 

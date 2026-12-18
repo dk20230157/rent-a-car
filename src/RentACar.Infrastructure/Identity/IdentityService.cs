@@ -3,10 +3,6 @@ using RentACar.Application.Abstractions.Identity;
 
 namespace RentACar.Infrastructure.Identity;
 
-/// <summary>
-/// Implementacija <see cref="IIdentityService"/> preko ASP.NET Core Identity-ja.
-/// UserManager sam hešira lozinke i sam upisuje korisnika i ulogu u bazu (isti DbContext kao Unit of Work).
-/// </summary>
 public class IdentityService : IIdentityService
 {
     private readonly UserManager<IdentityUser> _userManager;
@@ -43,7 +39,6 @@ public class IdentityService : IIdentityService
         var dodelaUloge = await _userManager.AddToRoleAsync(korisnik, uloga);
         if (!dodelaUloge.Succeeded)
         {
-            // Uloge pravi seed; ako uloga ne postoji, to je greška podešavanja, ne korisnikova (→ 500, transakcija se poništava).
             throw new InvalidOperationException(
                 $"Dodela uloge '{uloga}' nije uspela: {string.Join("; ", dodelaUloge.Errors.Select(e => e.Description))}");
         }

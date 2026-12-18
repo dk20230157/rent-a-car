@@ -7,10 +7,6 @@ using RentACar.Domain.Entities;
 
 namespace RentACar.Infrastructure.Persistence.Seed;
 
-/// <summary>
-/// Puni bazu fiksnim demo podacima. Poziva se samo u Development okruženju.
-/// Svaki korak proverava da li podaci već postoje, pa ponovno pokretanje ne pravi duplikate.
-/// </summary>
 public static class DbSeeder
 {
     public const string AdminEmail = "admin@rentacar.local";
@@ -98,7 +94,6 @@ public static class DbSeeder
 
         var putnicka = new KategorijaVozila { Naziv = "Putnička vozila" };
         var teretna = new KategorijaVozila { Naziv = "Teretna vozila" };
-        // Kategorija bez vozila (za demo brisanja kategorije).
         var luksuzna = new KategorijaVozila { Naziv = "Luksuzna vozila" };
 
         var octavia = new Automobil
@@ -117,13 +112,10 @@ public static class DbSeeder
             DnevnaCena = 70.00m, Nosivost = 1500, KategorijaVozila = teretna,
         };
 
-        // Oprema sa malom količinom (za demo provere dostupnosti).
         var decjeSediste = new DodatnaOprema { Naziv = "Dečje sedište", CenaPoDanu = 5.00m, UkupnoKomada = 2 };
         var gps = new DodatnaOprema { Naziv = "GPS navigacija", CenaPoDanu = 3.00m, UkupnoKomada = 10 };
         var krovniNosac = new DodatnaOprema { Naziv = "Krovni nosač", CenaPoDanu = 4.00m, UkupnoKomada = 5 };
 
-        // Postojeća rezervacija za Octaviju (za demo preklapanja): 3 dana, sa jednim dečjim sedištem.
-        // Datumi su fiksno pomereni od dana seed-a da bi rezervacija bila u budućnosti.
         var danas = DateOnly.FromDateTime(DateTime.Today);
         var datumOd = danas.AddDays(7);
         var datumDo = danas.AddDays(10);

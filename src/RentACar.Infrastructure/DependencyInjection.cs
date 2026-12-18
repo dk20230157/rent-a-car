@@ -23,14 +23,12 @@ public static class DependencyInjection
 
         services.AddIdentityCore<IdentityUser>(options =>
             {
-                // Prijava je email-om, pa email mora biti jedinstven.
                 options.User.RequireUniqueEmail = true;
             })
             .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<RentACarDbContext>()
             .AddErrorDescriber<SrpskiIdentityErrorDescriber>();
 
-        // Scoped: jedan primerak po HTTP zahtevu, isti kao DbContext.
         services.AddScoped<IKategorijaVozilaRepository, KategorijaVozilaRepository>();
         services.AddScoped<IVoziloRepository, VoziloRepository>();
         services.AddScoped<IRezervacijaRepository, RezervacijaRepository>();
@@ -38,10 +36,8 @@ public static class DependencyInjection
         services.AddScoped<IKlijentRepository, KlijentRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
-        // Scoped kao i UserManager, koji koristi isti DbContext.
         services.AddScoped<IIdentityService, IdentityService>();
 
-        // JWT: Key iz user-secrets, Issuer/Audience iz appsettings. Bez ispravnog ključa aplikacija ne startuje.
         services.AddOptions<JwtOptions>()
             .Bind(configuration.GetSection(JwtOptions.SectionName))
             .Validate(
@@ -52,7 +48,6 @@ public static class DependencyInjection
                 "Jwt:Issuer, Jwt:Audience i Jwt:TrajanjeMinuta moraju biti podešeni (appsettings.json).")
             .ValidateOnStart();
 
-        // Singleton: ne čuva stanje po zahtevu, samo pravi token iz podešavanja.
         services.AddSingleton<ITokenService, JwtTokenService>();
 
         return services;

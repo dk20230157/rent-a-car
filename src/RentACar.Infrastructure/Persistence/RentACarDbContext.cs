@@ -29,7 +29,6 @@ public class RentACarDbContext : IdentityDbContext<IdentityUser>
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
-        // Svi novčani iznosi u modelu su decimal(10,2).
         configurationBuilder.Properties<decimal>().HavePrecision(10, 2);
     }
 }

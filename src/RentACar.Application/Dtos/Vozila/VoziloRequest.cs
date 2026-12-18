@@ -4,9 +4,6 @@ using RentACar.Application.Features.Vozila.UpdateVehicle;
 
 namespace RentACar.Application.Dtos.Vozila;
 
-/// <summary>
-/// Telo zahteva POST /api/vozila i PUT /api/vozila/{id}. Id kod izmene dolazi iz putanje, ne iz tela.
-/// </summary>
 public record VoziloRequest(
     TipVozila Tip,
     string Marka,

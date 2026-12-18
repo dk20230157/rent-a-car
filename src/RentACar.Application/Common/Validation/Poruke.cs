@@ -1,6 +1,5 @@
 namespace RentACar.Application.Common.Validation;
 
-/// <summary>Zajedničke poruke validatora.</summary>
 internal static class Poruke
 {
     public const string Obavezno = "Polje '{PropertyPath}' je obavezno.";

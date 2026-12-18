@@ -10,7 +10,6 @@ using RentACar.Domain.Constants;
 
 namespace RentACar.Api.Controllers;
 
-// Izmene (kreiranje, izmena, brisanje) samo administrator; pregled je otvoren i za goste.
 [ApiController]
 [Authorize(Roles = Uloge.Admin)]
 [Route("api/kategorije")]

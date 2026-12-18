@@ -18,7 +18,6 @@ public class DeleteVehicleCommandHandler : IRequestHandler<DeleteVehicleCommand>
         var vozilo = await _uow.Vozila.GetByIdAsync(request.Id, cancellationToken)
             ?? throw new NotFoundException("Vozilo", request.Id);
 
-        // Pravilo 6: vozilo koje ima rezervacije ne može da se obriše.
         if (await _uow.Vozila.HasRezervacijeAsync(request.Id, cancellationToken))
         {
             throw new ConflictException($"Vozilo '{vozilo.Registracija}' ima rezervacije i ne može da se obriše.");

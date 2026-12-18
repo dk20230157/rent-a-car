@@ -3,7 +3,6 @@ using RentACar.Application.Abstractions.Persistence;
 
 namespace RentACar.Infrastructure.Persistence;
 
-/// <summary>Omotač oko EF Core transakcije. Dispose bez Commit-a poništava sve upise (rollback).</summary>
 internal sealed class UnitOfWorkTransaction : IUnitOfWorkTransaction
 {
     private readonly IDbContextTransaction _transaction;

@@ -10,10 +10,6 @@ public interface IDodatnaOpremaRepository : IRepository<DodatnaOprema>
 
     Task<IReadOnlyList<DodatnaOprema>> GetAllAsync(CancellationToken cancellationToken = default);
 
-    /// <summary>
-    /// Ukupna količina date opreme u rezervacijama čiji se period preklapa sa [datumOd, datumDo).
-    /// Dostupno = UkupnoKomada − ova vrednost.
-    /// </summary>
     Task<int> GetRezervisanoKomadaAsync(
         int dodatnaOpremaId,
         DateOnly datumOd,

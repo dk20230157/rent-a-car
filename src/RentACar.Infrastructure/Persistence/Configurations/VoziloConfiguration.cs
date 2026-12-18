@@ -10,7 +10,6 @@ public class VoziloConfiguration : IEntityTypeConfiguration<Vozilo>
     {
         builder.ToTable("Vozila");
 
-        // TPH: Automobil i Kombi su u istoj tabeli, razlikuju se po koloni TipVozila.
         builder.HasDiscriminator<string>("TipVozila")
             .HasValue<Automobil>(nameof(Automobil))
             .HasValue<Kombi>(nameof(Kombi));

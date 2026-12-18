@@ -33,8 +33,6 @@ public class RezervacijaRepository : Repository<Rezervacija>, IRezervacijaReposi
         DateOnly datumOd,
         DateOnly datumDo,
         CancellationToken cancellationToken = default) =>
-        // Periodi su poluotvoreni [Od, Do): dan vraćanja ne zauzima vozilo,
-        // pa nova rezervacija sme da počne tačno na dan završetka postojeće.
         Db.Rezervacije.AnyAsync(
             r => r.VoziloId == voziloId && r.DatumOd < datumDo && datumOd < r.DatumDo,
             cancellationToken);

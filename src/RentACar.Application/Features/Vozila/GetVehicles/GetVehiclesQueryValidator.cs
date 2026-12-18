@@ -10,7 +10,6 @@ public class GetVehiclesQueryValidator : AbstractValidator<GetVehiclesQuery>
         RuleFor(q => q.KategorijaVozilaId)
             .GreaterThan(0).When(q => q.KategorijaVozilaId is not null).WithMessage(Poruke.NeispravanId);
 
-        // Filter po slobodnom periodu ima smisla samo sa oba datuma.
         RuleFor(q => q)
             .Must(q => q.SlobodnoOd.HasValue == q.SlobodnoDo.HasValue)
             .WithName("Period")

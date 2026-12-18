@@ -9,7 +9,6 @@ using RentACar.Domain.Constants;
 
 namespace RentACar.Api.Controllers;
 
-// Pregled opreme za prijavljene korisnike (klijent bira opremu za rezervaciju); kreiranje samo administrator.
 [ApiController]
 [Authorize]
 [Route("api/oprema")]
