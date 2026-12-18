@@ -127,6 +127,7 @@ public static class DbSeeder
             Vozilo = octavia,
             KlijentId = klijentId,
             DatumOd = datumOd,
+            MestoPreuzimanja = "Aerodrom Nikola Tesla",
             DatumDo = datumDo,
             DatumKreiranja = DateTime.UtcNow,
             UkupnaCena = brojDana * (octavia.DnevnaCena + kolicinaSedista * decjeSediste.CenaPoDanu),
