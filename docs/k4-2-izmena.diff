@@ -1,0 +1,13 @@
+﻿diff --git a/src/RentACar.Infrastructure/Persistence/Repositories/RezervacijaRepository.cs b/src/RentACar.Infrastructure/Persistence/Repositories/RezervacijaRepository.cs
+index de5a90d..1b63c7b 100644
+--- a/src/RentACar.Infrastructure/Persistence/Repositories/RezervacijaRepository.cs
++++ b/src/RentACar.Infrastructure/Persistence/Repositories/RezervacijaRepository.cs
+@@ -34,7 +34,7 @@ public class RezervacijaRepository : Repository<Rezervacija>, IRezervacijaReposi
+         DateOnly datumDo,
+         CancellationToken cancellationToken = default) =>
+         Db.Rezervacije.AnyAsync(
+-            r => r.VoziloId == voziloId && r.DatumOd < datumDo && datumOd < r.DatumDo,
++            r => r.VoziloId == voziloId && r.DatumOd < datumDo && datumOd <= r.DatumDo,
+             cancellationToken);
+ 
+     public Task<int> CountAktivneAsync(

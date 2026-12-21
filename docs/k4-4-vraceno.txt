@@ -1,0 +1,31 @@
+﻿  Determining projects to restore...
+C:\FAX\4_godina\NET\rent-a-car\src\RentACar.Api\RentACar.Api.csproj : warning NU1902: Package 'Microsoft.AspNetCore.Identity.EntityFrameworkCore' 11.0.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-47j5-f64q-w7xc [C:\FAX\4_godina\NET\rent-a-car\RentACar.sln]
+C:\FAX\4_godina\NET\rent-a-car\tests\RentACar.Tests\RentACar.Tests.csproj : warning NU1902: Package 'Microsoft.AspNetCore.Identity.EntityFrameworkCore' 11.0.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-47j5-f64q-w7xc [C:\FAX\4_godina\NET\rent-a-car\RentACar.sln]
+C:\FAX\4_godina\NET\rent-a-car\src\RentACar.Api\RentACar.Api.csproj : warning NU1903: Package 'Microsoft.Bcl.Cryptography' 10.0.2 has a known high severity vulnerability, https://github.com/advisories/GHSA-jhxf-6qff-p2jg [C:\FAX\4_godina\NET\rent-a-car\RentACar.sln]
+C:\FAX\4_godina\NET\rent-a-car\tests\RentACar.Tests\RentACar.Tests.csproj : warning NU1903: Package 'Microsoft.Bcl.Cryptography' 10.0.2 has a known high severity vulnerability, https://github.com/advisories/GHSA-jhxf-6qff-p2jg [C:\FAX\4_godina\NET\rent-a-car\RentACar.sln]
+C:\FAX\4_godina\NET\rent-a-car\tests\RentACar.Tests\RentACar.Tests.csproj : warning NU1902: Package 'Microsoft.Extensions.Identity.Core' 11.0.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-47j5-f64q-w7xc [C:\FAX\4_godina\NET\rent-a-car\RentACar.sln]
+C:\FAX\4_godina\NET\rent-a-car\tests\RentACar.Tests\RentACar.Tests.csproj : warning NU1903: Package 'Microsoft.Extensions.Identity.Core' 11.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-fq9x-gv3c-8fxr [C:\FAX\4_godina\NET\rent-a-car\RentACar.sln]
+C:\FAX\4_godina\NET\rent-a-car\src\RentACar.Infrastructure\RentACar.Infrastructure.csproj : warning NU1902: Package 'Microsoft.AspNetCore.Identity.EntityFrameworkCore' 11.0.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-47j5-f64q-w7xc [C:\FAX\4_godina\NET\rent-a-car\RentACar.sln]
+C:\FAX\4_godina\NET\rent-a-car\src\RentACar.Infrastructure\RentACar.Infrastructure.csproj : warning NU1903: Package 'Microsoft.Bcl.Cryptography' 10.0.2 has a known high severity vulnerability, https://github.com/advisories/GHSA-jhxf-6qff-p2jg [C:\FAX\4_godina\NET\rent-a-car\RentACar.sln]
+C:\FAX\4_godina\NET\rent-a-car\src\RentACar.Infrastructure\RentACar.Infrastructure.csproj : warning NU1902: Package 'Microsoft.Extensions.Identity.Core' 11.0.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-47j5-f64q-w7xc [C:\FAX\4_godina\NET\rent-a-car\RentACar.sln]
+C:\FAX\4_godina\NET\rent-a-car\src\RentACar.Infrastructure\RentACar.Infrastructure.csproj : warning NU1903: Package 'Microsoft.Extensions.Identity.Core' 11.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-fq9x-gv3c-8fxr [C:\FAX\4_godina\NET\rent-a-car\RentACar.sln]
+  All projects are up-to-date for restore.
+C:\FAX\4_godina\NET\rent-a-car\tests\RentACar.Tests\RentACar.Tests.csproj : warning NU1902: Package 'Microsoft.AspNetCore.Identity.EntityFrameworkCore' 11.0.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-47j5-f64q-w7xc
+C:\FAX\4_godina\NET\rent-a-car\tests\RentACar.Tests\RentACar.Tests.csproj : warning NU1903: Package 'Microsoft.Bcl.Cryptography' 10.0.2 has a known high severity vulnerability, https://github.com/advisories/GHSA-jhxf-6qff-p2jg
+C:\FAX\4_godina\NET\rent-a-car\tests\RentACar.Tests\RentACar.Tests.csproj : warning NU1902: Package 'Microsoft.Extensions.Identity.Core' 11.0.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-47j5-f64q-w7xc
+C:\FAX\4_godina\NET\rent-a-car\tests\RentACar.Tests\RentACar.Tests.csproj : warning NU1903: Package 'Microsoft.Extensions.Identity.Core' 11.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-fq9x-gv3c-8fxr
+C:\FAX\4_godina\NET\rent-a-car\src\RentACar.Infrastructure\RentACar.Infrastructure.csproj : warning NU1902: Package 'Microsoft.AspNetCore.Identity.EntityFrameworkCore' 11.0.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-47j5-f64q-w7xc
+C:\FAX\4_godina\NET\rent-a-car\src\RentACar.Infrastructure\RentACar.Infrastructure.csproj : warning NU1903: Package 'Microsoft.Bcl.Cryptography' 10.0.2 has a known high severity vulnerability, https://github.com/advisories/GHSA-jhxf-6qff-p2jg
+C:\FAX\4_godina\NET\rent-a-car\src\RentACar.Infrastructure\RentACar.Infrastructure.csproj : warning NU1902: Package 'Microsoft.Extensions.Identity.Core' 11.0.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-47j5-f64q-w7xc
+C:\FAX\4_godina\NET\rent-a-car\src\RentACar.Infrastructure\RentACar.Infrastructure.csproj : warning NU1903: Package 'Microsoft.Extensions.Identity.Core' 11.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-fq9x-gv3c-8fxr
+C:\FAX\4_godina\NET\rent-a-car\src\RentACar.Api\RentACar.Api.csproj : warning NU1902: Package 'Microsoft.AspNetCore.Identity.EntityFrameworkCore' 11.0.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-47j5-f64q-w7xc
+C:\FAX\4_godina\NET\rent-a-car\src\RentACar.Api\RentACar.Api.csproj : warning NU1903: Package 'Microsoft.Bcl.Cryptography' 10.0.2 has a known high severity vulnerability, https://github.com/advisories/GHSA-jhxf-6qff-p2jg
+  RentACar.Domain -> C:\FAX\4_godina\NET\rent-a-car\src\RentACar.Domain\bin\Debug\net11.0\RentACar.Domain.dll
+  RentACar.Application -> C:\FAX\4_godina\NET\rent-a-car\src\RentACar.Application\bin\Debug\net11.0\RentACar.Application.dll
+  RentACar.Infrastructure -> C:\FAX\4_godina\NET\rent-a-car\src\RentACar.Infrastructure\bin\Debug\net11.0\RentACar.Infrastructure.dll
+  RentACar.Api -> C:\FAX\4_godina\NET\rent-a-car\src\RentACar.Api\bin\Debug\net11.0\RentACar.Api.dll
+  RentACar.Tests -> C:\FAX\4_godina\NET\rent-a-car\tests\RentACar.Tests\bin\Debug\net11.0\RentACar.Tests.dll
+Test run for C:\FAX\4_godina\NET\rent-a-car\tests\RentACar.Tests\bin\Debug\net11.0\RentACar.Tests.dll (.NETCoreApp,Version=v11.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    24, Skipped:     0, Total:    24, Duration: 3 s - RentACar.Tests.dll (net11.0)
